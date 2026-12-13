@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waymark Atlas — 48 Mazes, 6 Worlds, 4 Keys, Traps, Sentries &amp; Time Trials</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud-countdown" class="hidden"></div>
+    <div id="hud-message"></div>
+  </main>
+
+  <aside id="sidebar">
+    <header id="brand">
+      <h1>Waymark Atlas</h1>
+      <p>48 mazes · 6 worlds · 4 keys</p>
+    </header>
+
+    <section id="maze-heading">
+      <div id="hud-world">Mossgrove Hollow</div>
+      <div id="hud-maze">First Furrow</div>
+      <div id="hud-mode">Campaign · Explorer</div>
+    </section>
+
+    <section id="clock-box">
+      <div id="hud-timer">00:00.0</div>
+      <div id="hud-penalty"></div>
+      <div class="clock-sub">
+        <span>par <strong id="hud-par">—</strong></span>
+        <span>best <strong id="hud-best">—</strong></span>
+      </div>
+    </section>
+
+    <section id="stats-grid">
+      <div class="stat"><span class="stat-label">Steps</span><strong id="hud-steps">0</strong></div>
+      <div class="stat"><span class="stat-label">Star shards</span><strong id="hud-shards">0 / 0</strong></div>
+      <div class="stat"><span class="stat-label">Breach charges</span><strong id="hud-charges">0</strong></div>
+      <div class="stat"><span class="stat-label">Charted</span><strong id="hud-charted">0%</strong></div>
+    </section>
+
+    <section id="keys-box">
+      <span class="stat-label">Keys in hand</span>
+      <div id="hud-keys"></div>
+      <span id="torch-badge" class="hidden">Torch lit</span>
+    </section>
+
+    <section id="minimap-box">
+      <span class="stat-label">Your chart — fills as you explore</span>
+      <canvas id="minimap-canvas" width="260" height="200"></canvas>
+    </section>
+
+    <section id="compass-wrap" class="hidden">
+      <div id="compass-dial">
+        <div id="compass-needle"></div>
+        <span class="compass-n">N</span>
+      </div>
+      <div id="compass-text">
+        <span class="stat-label">Exit bearing</span>
+        <strong id="compass-distance">—</strong>
+      </div>
+    </section>
+
+    <section id="run-buttons">
+      <button id="btn-breach" title="Break the wall you face (Space)">Breach wall</button>
+      <button id="btn-hud-pause" title="Pause (P)">⏸ Pause</button>
+      <button id="btn-hud-restart" title="Restart maze (R)">↺ Restart</button>
+    </section>
+
+    <footer id="controls-note">
+      Arrows / WASD move · click a corridor to walk there · Space breaches a wall · P pauses · M mutes
+    </footer>
+  </aside>
+
+  <div id="overlay">
+    <section id="panel-title" class="panel">
+      <h2 class="game-title">Waymark Atlas</h2>
+      <p class="game-subtitle">Chart 48 mazes across 6 worlds. Find the keys, dodge the sentries, beat the clock.</p>
+      <p id="title-stats" class="title-stats"></p>
+      <div class="menu-buttons">
+        <button id="btn-campaign" class="primary">Campaign — 48 mazes</button>
+        <button id="btn-timetrial">Time Trial</button>
+        <button id="btn-endless">∞ Endless uncharted</button>
+        <button id="btn-ledger">★ Best-times ledger</button>
+        <button id="btn-help">? How to play</button>
+      </div>
+      <div class="difficulty-row">
+        <span>Difficulty</span>
+        <button data-difficulty="wanderer">Wanderer</button>
+        <button data-difficulty="explorer">Explorer</button>
+        <button data-difficulty="cartographer">Cartographer</button>
+      </div>
+      <button id="btn-mute" class="quiet">Sound: on</button>
+    </section>
+
+    <section id="panel-atlas" class="panel hidden">
+      <h2 id="atlas-title">The Atlas — 48 mazes, 6 worlds</h2>
+      <div id="world-tabs"></div>
+      <p id="world-tagline"></p>
+      <div id="maze-grid"></div>
+      <button id="btn-atlas-back" class="quiet">← Back to title</button>
+    </section>
+
+    <section id="panel-results" class="panel hidden">
+      <h2 id="results-title">Charted!</h2>
+      <div id="results-stars">★★★</div>
+      <div id="results-rows"></div>
+      <div class="menu-buttons">
+        <button id="btn-results-next" class="primary">Next maze →</button>
+        <button id="btn-results-replay">↺ Run it again</button>
+        <button id="btn-results-atlas">Back to the atlas</button>
+      </div>
+    </section>
+
+    <section id="panel-pause" class="panel hidden">
+      <h2>Paused</h2>
+      <p>The chart waits. The clock is stopped.</p>
+      <div class="menu-buttons">
+        <button id="btn-pause-resume" class="primary">▶ Keep charting</button>
+        <button id="btn-pause-restart">↺ Restart maze</button>
+        <button id="btn-pause-quit">✕ Abandon run</button>
+      </div>
+    </section>
+
+    <section id="panel-help" class="panel hidden">
+      <h2>How to play</h2>
+      <div class="help-body">
+        <p><strong>Goal.</strong> Reach the glowing <strong>EXIT</strong> portal. Your run is timed and every step is counted — finish under par and gather every star shard for three stars.</p>
+        <p><strong>Move.</strong> Arrow keys or WASD. Click any corridor and the runner walks there. Your chart (minimap) fills in as you explore — uncharted halls stay dark.</p>
+        <p><strong>Keys &amp; doors.</strong> Four colours of key open four colours of door. Doors stand on the true route; keys hide in side branches. Detour, unlock, push deeper.</p>
+        <p><strong>Traps &amp; sentries.</strong> Spike plates add seconds and stun you. Hooded sentries patrol their halls — caught means a time penalty and a walk back to the last lit waystone.</p>
+        <p><strong>Tools.</strong> The <em>compass</em> points at the exit as the crow flies (mazes disagree). A <em>torch</em> widens your light in dark worlds. <em>Breach charges</em> (Space) blow open the wall you face — a shortcut bought with a detour.</p>
+        <p><strong>Modes.</strong> Campaign charts 48 mazes across 6 worlds. Time Trial races your best on any charted maze. Endless deals uncharted mazes until you stop.</p>
+      </div>
+      <button id="btn-help-close" class="primary">Got it</button>
+    </section>
+
+    <section id="panel-ledger" class="panel hidden">
+      <h2>Best-times ledger</h2>
+      <p id="ledger-summary"></p>
+      <div id="ledger-rows"></div>
+      <button id="btn-ledger-close" class="primary">Close</button>
+    </section>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
